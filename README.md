@@ -33,13 +33,11 @@ bun run build      # production build
 
 Configuration:
 
-| Variable | Where it is used | Notes |
-| --- | --- | --- |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` | Browser | Publishable values only, already in `.env` |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Server | Same values, read by the server code |
-| `LOVABLE_API_KEY` | Server only | Key for the AI gateway. Not in the repository; the hosting platform injects it. Without it the app runs but scoring and chat return an error. |
-
-The database, sign-in and file storage are a hosted backend (Postgres with row-level security, email and password accounts, a private storage bucket). The schema is in `drizzle/migrations/0000_create_fitline_tables.sql`.
+| Variable                                                                                                                                                                                                                     | Where it is used | Notes                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------ |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`                                                                                                                                             | Browser          | Publishable values only, already in `.env` |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`                                                                                                                                                                                   | Server           | Same values, read by the server code       |
+| The database, sign-in and file storage are a hosted backend (Postgres with row-level security, email and password accounts, a private storage bucket). The schema is in `drizzle/migrations/0000_create_fitline_tables.sql`. |
 
 Using the app:
 
@@ -74,17 +72,17 @@ Using the app:
 
 Main pieces:
 
-| Path | Role |
-| --- | --- |
-| `src/routes/_authenticated/app.tsx` | The signed-in workspace |
-| `src/components/workspace/` | Documents panel, document dialog, fit overview, chat panel |
-| `src/lib/extract-text.ts` | Reads text from PDF, Word and text files in the browser |
-| `src/lib/workspace-queries.ts` | Reads and writes of resumes, postings and messages |
-| `src/lib/jobs.functions.ts` | Server function that scores one posting |
-| `src/lib/analysis.server.ts` | Prompt building, scoring call, gateway error mapping |
-| `src/routes/api/chat.ts` | Streaming chat endpoint |
-| `src/lib/job-reference.ts` | Maps "Job #2" in a question to a posting |
-| `src/lib/limits.ts` | Document length limits |
+| Path                                | Role                                                       |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `src/routes/_authenticated/app.tsx` | The signed-in workspace                                    |
+| `src/components/workspace/`         | Documents panel, document dialog, fit overview, chat panel |
+| `src/lib/extract-text.ts`           | Reads text from PDF, Word and text files in the browser    |
+| `src/lib/workspace-queries.ts`      | Reads and writes of resumes, postings and messages         |
+| `src/lib/jobs.functions.ts`         | Server function that scores one posting                    |
+| `src/lib/analysis.server.ts`        | Prompt building, scoring call, gateway error mapping       |
+| `src/routes/api/chat.ts`            | Streaming chat endpoint                                    |
+| `src/lib/job-reference.ts`          | Maps "Job #2" in a question to a posting                   |
+| `src/lib/limits.ts`                 | Document length limits                                     |
 
 Data model: three tables (`resumes`, `job_postings`, `chat_messages`), each with a `user_id` and a row-level security policy that allows a user to touch only their own rows. Original resume files go to a private bucket in a per-user folder. The fit summary is stored as JSON on the posting.
 
@@ -129,14 +127,14 @@ The app is already stateless on the server, which is the main prerequisite. What
 
 **Short version: this is not RAG. The whole resume and all postings go into the prompt.** That was a deliberate choice for this size of problem, and it has a clear limit.
 
-| Area | Options considered | Choice | Reason |
-| --- | --- | --- | --- |
-| Context strategy | Chunk + embed + retrieve; full documents in the prompt | Full documents | A resume and a handful of postings are a few thousand tokens. Retrieval would add a failure mode (missing the relevant chunk) and gap analysis needs the whole posting, not the top-k pieces of it. |
-| Embedding model | A hosted embedding model | None | Nothing to retrieve at this size. |
-| Vector database | pgvector in the existing Postgres; a dedicated vector store | None | Same reason. pgvector would be the first choice when needed, because the data and the access rules already live in Postgres. |
-| LLM | Smaller and faster models; a larger reasoning model | `openai/gpt-6-astra` for both scoring and chat | One model keeps behaviour consistent. No side-by-side comparison of models was run, so this is a default, not a measured winner. |
-| Orchestration | LangChain, LlamaIndex, an agent framework; plain SDK calls | Plain calls through `@lovable.dev/ai-gateway` | There are two prompts and no tools or multi-step chains. A framework would add indirection without removing code. |
-| Output shape | Free text parsed afterwards; JSON schema | Strict JSON schema for scoring, Markdown for chat | Scores must be machine-readable; chat answers are read by a person. |
+| Area             | Options considered                                          | Choice                                            | Reason                                                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Context strategy | Chunk + embed + retrieve; full documents in the prompt      | Full documents                                    | A resume and a handful of postings are a few thousand tokens. Retrieval would add a failure mode (missing the relevant chunk) and gap analysis needs the whole posting, not the top-k pieces of it. |
+| Embedding model  | A hosted embedding model                                    | None                                              | Nothing to retrieve at this size.                                                                                                                                                                   |
+| Vector database  | pgvector in the existing Postgres; a dedicated vector store | None                                              | Same reason. pgvector would be the first choice when needed, because the data and the access rules already live in Postgres.                                                                        |
+| LLM              | Smaller and faster models; a larger reasoning model         | `openai/gpt-6-astra` for both scoring and chat    | One model keeps behaviour consistent. No side-by-side comparison of models was run, so this is a default, not a measured winner.                                                                    |
+| Orchestration    | LangChain, LlamaIndex, an agent framework; plain SDK calls  | Plain calls through `@lovable.dev/ai-gateway`     | There are two prompts and no tools or multi-step chains. A framework would add indirection without removing code.                                                                                   |
+| Output shape     | Free text parsed afterwards; JSON schema                    | Strict JSON schema for scoring, Markdown for chat | Scores must be machine-readable; chat answers are read by a person.                                                                                                                                 |
 
 **Prompt and context management**
 
@@ -203,18 +201,7 @@ Skipped or thin:
 - Word upload, email confirmation and password reset were not exercised end to end.
 - No API documentation beyond this file.
 
-## g. How AI tools were used
-
-The application was built with [Lovable](https://lovable.dev), an AI coding agent, from a written brief. The process was:
-
-1. A brief describing the goal and example questions.
-2. A written plan (features, data model, build order, technical details) reviewed and approved before any code was written. It is kept in `.lovable/plan/`.
-3. The agent implemented the plan and ran the app end to end with a sample PDF resume and three postings.
-4. Follow-up requests for the name, the logo and test data.
-
-The same tool produced the first draft of this document from the code.
-
-## h. What I would do differently with more time
+## g. What I would do differently with more time
 
 - Build a small evaluation set first (five resumes, ten postings, expected gaps) and use it to compare models and prompts, instead of judging by eye.
 - Make the score explainable: a rubric with weighted requirement groups (must-have, nice-to-have, experience level) and evidence for each, rather than one number from one call.
@@ -226,6 +213,6 @@ The same tool produced the first draft of this document from the code.
 
 ## Screenshots
 
-| Start page | Sign in |
-| --- | --- |
+| Start page                                     | Sign in                                  |
+| ---------------------------------------------- | ---------------------------------------- |
 | ![Start page](docs/screenshots/start-page.png) | ![Sign in](docs/screenshots/sign-in.png) |
