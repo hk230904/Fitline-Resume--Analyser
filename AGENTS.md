@@ -38,3 +38,4 @@ use the editor.
 - Job numbers are `job_postings.position` and never reused or renumbered; questions map "Job #N" through `src/lib/job-reference.ts` (tested). Why: numbers people refer to must stay stable.
 - Document length limits live in `src/lib/limits.ts` and are shared by the UI notice and the prompts. Why: one source for what the model actually sees.
 - Signed-in pages live under `src/routes/_authenticated/` (client-rendered gate); `/auth` and `/reset-password` are public.
+- Workspace logo uses a CDN asset pointer; the browser-tab icon is a small square file in public referenced by the root head. Why: logos stay out of repository binaries while browsers can fetch a conventional icon.

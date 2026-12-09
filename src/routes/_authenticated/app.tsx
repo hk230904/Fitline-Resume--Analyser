@@ -17,6 +17,7 @@ import { FitOverview } from "@/components/workspace/FitOverview";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeJob } from "@/lib/jobs.functions";
 import { jobsQuery, messagesQuery, resumeQuery, type Job } from "@/lib/workspace-queries";
+import logo from "@/assets/fitline-logo.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/app")({
   head: () => ({
@@ -198,7 +199,15 @@ function Workspace() {
   return (
     <div className="flex h-dvh flex-col bg-background">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3 sm:px-6">
-        <Link to="/" className="font-serif text-xl font-semibold tracking-tight">
+        <Link to="/" className="flex w-fit items-center gap-2.5 font-serif text-xl font-semibold tracking-tight">
+          <img
+            src={logo.url}
+            alt=""
+            width={547}
+            height={496}
+            fetchPriority="high"
+            className="h-10 w-11 shrink-0 rounded-lg object-contain"
+          />
           Fitline
         </Link>
         <div className="flex items-center gap-3">
