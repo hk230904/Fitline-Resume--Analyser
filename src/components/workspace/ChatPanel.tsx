@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -253,8 +254,8 @@ function Bubble({ role, content }: { role: string; content: string }) {
     );
   }
   return (
-    <div className="answer rounded-lg border border-border bg-card px-5 py-4">
-      <Markdown>{content}</Markdown>
+    <div className="answer overflow-x-auto rounded-lg border border-border bg-card px-5 py-4">
+      <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
     </div>
   );
 }

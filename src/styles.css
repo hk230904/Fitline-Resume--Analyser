@@ -218,3 +218,19 @@
   border-radius: 0.25rem;
   font-size: 0.85em;
 }
+.answer table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.answer th,
+.answer td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.answer th {
+  background: var(--muted);
+  font-weight: 600;
+}

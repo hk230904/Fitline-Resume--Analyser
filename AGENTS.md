@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- AI calls go through `@lovable.dev/ai-gateway` in server code only (`src/lib/analysis.server.ts`, `src/routes/api/chat.ts`), always streamed. Why: buffered calls can outlast the request timeout and the key must stay on the server.
+- Chat streams from the server route `/api/chat` as NDJSON lines (`delta`, `error`, `done`); it verifies the bearer token itself via `src/lib/request-auth.server.ts`. Why: server functions cannot return streams.
+- Document reads and writes (resumes, job_postings, chat_messages) use the browser client under RLS; query definitions live in `src/lib/workspace-queries.ts`. Why: every row is owner-only, so no server hop is needed.
+- File text is extracted in the browser (`src/lib/extract-text.ts`, dynamic imports of pdfjs-dist and mammoth). Why: those libraries are browser-only and too heavy for the Worker runtime.
+- Job numbers are `job_postings.position` and never reused or renumbered; questions map "Job #N" through `src/lib/job-reference.ts` (tested). Why: numbers people refer to must stay stable.
+- Document length limits live in `src/lib/limits.ts` and are shared by the UI notice and the prompts. Why: one source for what the model actually sees.
+- Signed-in pages live under `src/routes/_authenticated/` (client-rendered gate); `/auth` and `/reset-password` are public.
